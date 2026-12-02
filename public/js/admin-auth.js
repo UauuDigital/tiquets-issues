@@ -11,10 +11,14 @@
 (function () {
   const appEl = document.getElementById('adminApp');
   const ADMIN_EMAIL = 'digital@uauu.cat';
+  // Una pàgina pot ampliar l'accés amb data-allowed-emails="a@x,b@y" a #adminApp
+  // (p. ex. el tauler de sprints). La protecció real és sempre al backend.
+  const allowed = (appEl.dataset.allowedEmails || ADMIN_EMAIL)
+    .split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
 
   async function boot() {
     const session = await AuthSession.getSession();
-    const isAdmin = session && (session.user.email || '').toLowerCase() === ADMIN_EMAIL;
+    const isAdmin = session && allowed.includes((session.user.email || '').toLowerCase());
     if (!isAdmin) {
       window.location.href = 'login.html';
       return;
