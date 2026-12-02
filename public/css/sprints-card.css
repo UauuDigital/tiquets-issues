@@ -1,0 +1,87 @@
+/* Targeta d'incidència del tauler de sprints. Signatura: forma de bitllet amb
+   la vora esquerra del color de la prioritat i dues osques laterals, com el
+   "stub" del portal de tiquets. */
+.sprint-card {
+  --prio: var(--border);
+  position: relative;
+  padding: 0.7rem 0.85rem 0.7rem 1.1rem;
+  background: var(--card);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  box-shadow: inset 5px 0 0 var(--prio);
+  cursor: grab;
+  touch-action: manipulation;
+  user-select: none;
+  transition: transform 180ms var(--ease-out-soft), opacity 180ms var(--ease-out-soft);
+}
+.sprint-card[data-priority="baixa"] { --prio: var(--priority-baixa); }
+.sprint-card[data-priority="mitjana"] { --prio: var(--priority-mitjana); }
+.sprint-card[data-priority="alta"] { --prio: var(--priority-alta); }
+.sprint-card[data-priority="critica"] { --prio: var(--priority-critica); }
+
+/* Osques del bitllet a mitja alçada. */
+.sprint-card::before,
+.sprint-card::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+.sprint-card::before { left: -6px; clip-path: inset(0 0 0 50%); }
+.sprint-card::after { right: -6px; clip-path: inset(0 50% 0 0); }
+
+.sprint-card:hover { transform: translateY(-1px); }
+.sprint-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sprint-card.is-saving { opacity: 0.55; }
+
+.sprint-card-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.sprint-card-repo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Número d'issue: dada tècnica, en monospace. */
+.sprint-card-number { font-family: var(--mono); font-weight: 500; flex-shrink: 0; }
+
+.sprint-card-title {
+  margin: 0.35rem 0 0.55rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.sprint-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.sprint-tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink-soft);
+}
+.sprint-tag--priority { color: var(--ink); display: inline-flex; align-items: center; gap: 0.3rem; }
+.sprint-tag--priority::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--prio); }
+.sprint-card-link {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--brand);
+  font-weight: 600;
+  /* Àrea tàctil suficient al mòbil. */
+  padding: 0.35rem 0;
+}
+.sprint-card-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

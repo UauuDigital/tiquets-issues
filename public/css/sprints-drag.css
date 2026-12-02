@@ -1,0 +1,46 @@
+/* Estats visuals de l'arrossegament de targetes del tauler de sprints. */
+.sprint-card--ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  pointer-events: none;
+  cursor: grabbing;
+  box-shadow: inset 5px 0 0 var(--prio), 0 14px 30px rgba(22, 35, 63, 0.22);
+  opacity: 0.96;
+  transition: none;
+}
+
+/* Lloc que deixa la targeta original mentre s'arrossega. */
+.sprint-card.is-placeholder {
+  opacity: 0.35;
+  transform: scale(0.98);
+}
+
+/* Al tàctil, la targeta "s'aixeca" quan ja es pot arrossegar. */
+.sprint-card.is-armed {
+  transform: scale(1.02);
+}
+
+.sprints-board.is-dragging { cursor: grabbing; }
+.sprints-board.is-dragging .sprint-card { cursor: grabbing; }
+
+.sprint-column {
+  transition: transform 200ms var(--ease-out-soft), opacity 200ms var(--ease-out-soft);
+}
+.sprint-column.is-drop-target {
+  transform: translateY(-3px);
+  outline: 2px dashed var(--col-ink);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sprint-card,
+  .sprint-column,
+  .sprints-refresh { transition: none; }
+  .sprint-card:hover,
+  .sprint-card.is-armed,
+  .sprint-card.is-placeholder,
+  .sprint-column.is-drop-target { transform: none; }
+  .sprint-card--ghost { transform-origin: center; }
+}

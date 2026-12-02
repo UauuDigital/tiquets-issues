@@ -5,6 +5,8 @@ const ticketsStore = require('../../tickets.store');
 const activityStore = require('../../activity.store');
 const requireAdmin = require('../../middleware/require-admin');
 const { TICKET_STATUSES, PRIORITY_LABELS } = require('../../lib/labels');
+const { buildStatusUpdate } = require('../../lib/ticket-status');
+const boardCache = require('../../lib/board-cache-instance');
 const { extractPublicCommentAuthor, stripPublicCommentAuthor } = require('../../lib/comments');
 const {
   GITHUB_ADMIN_TOKEN,
@@ -80,27 +82,19 @@ router.patch('/api/admin/tickets/:id', requireAdmin, async (req, res) => {
   }
 
   // Marca quan el tiquet ha entrat (o ha sortit) de l'estat acabat/cancel·lat,
-  // per poder-lo eliminar sol al cap de AUTO_DELETE_DAYS.
+  // per poder-lo eliminar sol al cap de AUTO_DELETE_DAYS, i en registra l'activitat.
+  const now = new Date().toISOString();
+  let statusActivity = null;
   if (patch.status !== undefined) {
-    const isClosed = patch.status === 'acabat' || patch.status === 'cancelat';
-    patch.closedAt = isClosed ? new Date().toISOString() : null;
+    const result = buildStatusUpdate(ticket, patch.status, now);
+    patch.closedAt = result.patch.closedAt;
+    statusActivity = result.activity;
   }
 
   const updated = ticketsStore.update(req.params.id, patch);
+  boardCache.invalidate();
 
-  const now = new Date().toISOString();
-  if (patch.status !== undefined && patch.status !== ticket.status) {
-    activityStore.add({
-      id: crypto.randomUUID(),
-      ticketId: ticket.id,
-      ticketNumber: ticket.number,
-      ticketTitle: ticket.title,
-      type: 'status',
-      from: ticket.status || 'no_comencat',
-      to: patch.status,
-      at: now
-    });
-  }
+  if (statusActivity) activityStore.add(statusActivity);
   if (patch.priority !== undefined && patch.priority !== ticket.priority) {
     activityStore.add({
       id: crypto.randomUUID(),

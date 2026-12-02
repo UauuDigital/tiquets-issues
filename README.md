@@ -78,11 +78,18 @@ npm start
 - Sol·licitud d'accés per a usuaris nous: `http://localhost:3000/registre.html`
 - Llistat públic de tiquets: `http://localhost:3000/tickets.html`
 - Gestió de tiquets (només `digital@uauu.cat`): `http://localhost:3000/tickets-admin.html`
+- Tauler de sprints, kanban de totes les issues de GitHub (només `digital@uauu.cat`): `http://localhost:3000/sprints.html`
 - Gestió de repositoris (només `digital@uauu.cat`): `http://localhost:3000/admin.html`
 - Aprovació de sol·licituds d'accés (només `digital@uauu.cat`): `http://localhost:3000/solicituds-admin.html`
 
 Cada tiquet enviat crea un issue nou al repositori triat, amb etiquetes de
 categoria i prioritat.
+
+Tests (lògica del tauler de sprints i sincronització d'etiquetes):
+
+```bash
+npm test
+```
 
 ## Variables d'entorn
 

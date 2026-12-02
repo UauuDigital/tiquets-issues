@@ -22,11 +22,13 @@ Portal intern de tiquets que crea issues de GitHub automàticament.
 │   │   ├── login-form.js, registre-form.js, solicituds-admin.js
 │   │   ├── /tickets-admin   # mòduls del tauler d'administració (state, urgency, board, modal, activity, main)
 │   │   ├── /tickets-view    # mòduls del llistat públic de tiquets (mateixa divisió)
-│   │   └── /tickets-shared  # lògica compartida entre els dos taulers (board-core.js)
+│   │   ├── /tickets-shared  # lògica compartida entre els dos taulers (board-core.js)
+│   │   └── /sprints         # tauler de sprints (state, board, drag, main)
 │   ├── /assets            # favicon.ico (corporatiu, còpia de UAUU/_shared-assets)
 │   ├── index.html         # Formulari públic de tiquets
 │   ├── tickets.html       # Llistat públic de tiquets
 │   ├── tickets-admin.html # Gestió de tiquets (estat, prioritat, comentaris)
+│   ├── sprints.html       # Tauler kanban de totes les issues de GitHub (només admin)
 │   ├── admin.html         # Gestió de repositoris connectats
 │   ├── login.html         # Login per correu+contrasenya (usuaris i, amb correu "admin", accés d'administració)
 │   ├── crear-contrasenya.html # Estableix la contrasenya (des de l'enllaç d'invitació o de recuperació)
@@ -39,9 +41,10 @@ Portal intern de tiquets que crea issues de GitHub automàticament.
 │   ├── admin.js           # Rutes protegides per ADMIN_TOKEN (/api/admin/*)
 │   └── auth.js            # Sol·licitud i verificació de correu d'accés (/api/auth/*)
 ├── /lib
-│   └── github-api.js, labels.js, comments.js, date.js, mailer.js, auto-delete.js, supabase.js, resend.js
+│   └── github-api.js, board-columns.js, github-board.js, labels.js, comments.js, date.js, mailer.js, auto-delete.js, supabase.js, resend.js
 ├── /middleware
 │   └── require-admin.js, require-approved-user.js
+├── /test                 # Tests amb node:test (`npm test`)
 ├── server.js              # Punt d'entrada de l'aplicació
 ├── repos.config.js, repos.json, repos.store.js
 ├── tickets.json, tickets.store.js
@@ -88,6 +91,13 @@ Veure `.env.example` per a la llista actualitzada de variables necessàries.
 - Les captures es pengen sempre a un repositori de GitHub dedicat i fix (`SCREENSHOTS_REPO_OWNER`/`SCREENSHOTS_REPO_NAME` a `.env`, actualment `UauuDigital/tiquet-assets`), **no** al repositori del projecte a qui pertany el tiquet. Abans es pujaven al repo del propi projecte, cosa que feia que obrir un tiquet contra `tiquets-issues` (o qualsevol altre repo clonat en local) generés un commit directe al `main` i obligués a fer `git pull`.
 - `UauuBot` ha de ser col·laborador amb permís d'escriptura d'aquest repositori d'adjunts, igual que ho és de la resta de repositoris de projectes.
 - En eliminar un tiquet (manualment des de `tickets-admin.html` o automàticament al cap de 14 dies via `lib/auto-delete.js`), també s'esborren les seves captures del repositori d'adjunts (`deleteScreenshotFromGithub` a `lib/github-api.js`).
+
+### Tauler de sprints (sprints.html)
+- Kanban només per a l'admin amb **totes** les issues de GitHub dels repos de `repos.json` (no només les creades des del portal). Columnes: ToDo, In progress, Stopped, Finished. Disseny: `docs/superpowers/specs/2026-12-02-tauler-sprints-design.md`.
+- L'estat es desa a GitHub amb etiquetes: `estat: ToDo`, `estat: In progress`, `estat: Stopped`, `estat: Finished` (lògica a `lib/board-columns.js`). Finished tanca la issue (completed); treure-la de Finished la reobre. Les tancades com a "not planned" (cancel·lades) no surten; Finished només mostra les tancades dels últims 14 dies.
+- Correspondència amb l'estat dels tiquets del portal: ToDo=no_comencat, In progress=comencat, Stopped=en_espera, Finished=acabat (cancelat = sense etiqueta i tancada com a not_planned). Canviar l'estat des de `tickets-admin.html` també posa l'etiqueta `estat:`, i moure una targeta del tauler també actualitza `tickets.json`.
+- API: `GET /api/admin/board` (cache 30 s) i `PATCH /api/admin/board/:owner/:repo/:number` (`routes/admin/board.js`, només repos connectats). Fa servir `GITHUB_ADMIN_TOKEN`, que ha de tenir permís d'escriptura a **tots** els repos connectats; si un repo falla, el tauler mostra un avís i carrega la resta.
+- La font Ogg (`--font-heading`) encara no és al projecte (no existeix `UAUU/_shared-assets/fonts/`): els títols continuen amb Inter.
 
 ### Categories i prioritat del formulari
 - Categories disponibles (`public/index.html` i `CATEGORY_LABELS` a `lib/labels.js`): Error/no funciona, Petició de funcionalitat, Accés i permisos, Altres. (S'ha eliminat "Suport tècnic".)

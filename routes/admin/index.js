@@ -12,5 +12,6 @@ router.get('/api/admin/verify', requireAdmin, (_req, res) => {
 router.use(require('./repos'));
 router.use(require('./tickets'));
 router.use(require('./usuaris'));
+router.use(require('./board'));
 
 module.exports = router;

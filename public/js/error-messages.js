@@ -13,5 +13,8 @@ const ERROR_MESSAGES = {
   get wrongCurrentPassword() { return I18N.t('error.wrongCurrentPassword'); },
   get invalidResetLink() { return I18N.t('error.invalidResetLink'); },
   get loginFailed() { return I18N.t('error.loginFailed'); },
-  get recoveryEmailSent() { return I18N.t('error.recoveryEmailSent'); }
+  get recoveryEmailSent() { return I18N.t('error.recoveryEmailSent'); },
+  get boardLoadFailed() { return I18N.t('error.boardLoadFailed'); },
+  get boardMoveFailed() { return I18N.t('error.boardMoveFailed'); },
+  get boardSessionExpired() { return I18N.t('error.boardSessionExpired'); }
 };
